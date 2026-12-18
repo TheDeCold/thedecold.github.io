@@ -628,26 +628,86 @@ a:not([class]):hover {
   color: var(--ink-secondary);
 }
 
-/* Два планшета кадров: 4 кадра (shot-2..5) и 3 кадра (shot-6..8) */
+/* Листаемые планшеты кадров с нативным свайпом и кнопками */
+.plate-carousel {
+  min-width: 0;
+}
+
+.plate-carousel__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.plate-carousel__controls[hidden] {
+  display: none;
+}
+
+.carousel-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line-stamp);
+  background: transparent;
+  color: var(--ink);
+  font: 600 0.9375rem var(--font-sans);
+  cursor: pointer;
+}
+
+.carousel-btn:hover,
+.carousel-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.carousel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.plate-carousel__status {
+  margin-left: auto;
+  color: var(--ink-secondary);
+  font: 0.875rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .plate-grid {
-  display: grid;
+  position: relative;
+  display: flex;
   gap: clamp(20px, 2.4vw, 32px);
   align-items: start;
+  margin: -4px -4px 0;
+  padding: 4px 4px 18px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 4px;
+  scroll-snap-type: inline mandatory;
+  scrollbar-color: var(--line-outer) var(--bg);
 }
 
 .plate-grid--four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: none;
 }
 
 .plate-grid--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 1060px;
-  margin: 0 auto;
+  max-width: none;
+}
+
+.plate-item {
+  flex: 0 0 360px;
+}
+
+.plate-grid--three .plate-item {
+  flex-basis: 600px;
 }
 
 .plate-item {
   margin: 0;
   min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 /* Офлайн-работа и реклама РСЯ — спецификация из двух колонок */
@@ -973,10 +1033,6 @@ a:not([class]):hover {
     border-bottom: 1px solid var(--line-inner);
   }
 
-  .plate-grid--four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .footer-stamp {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -998,10 +1054,6 @@ a:not([class]):hover {
 
   .hero__plate {
     max-width: 340px;
-  }
-
-  .plate-grid--three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .spec-columns,
@@ -1066,11 +1118,17 @@ a:not([class]):hover {
     border-bottom: 0;
   }
 
-  .plate-grid--four,
-  .plate-grid--three {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 340px;
-    margin: 0 auto;
+  .plate-grid {
+    gap: 16px;
+  }
+
+  .plate-grid--four .plate-item,
+  .plate-grid--three .plate-item {
+    flex-basis: 84%;
+  }
+
+  .plate-carousel__status {
+    font-size: 0.8125rem;
   }
 
   .footer-stamp {

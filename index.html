@@ -6,7 +6,7 @@
   <title>КранЧарт — характеристики крана на живой схеме</title>
   <meta name="description" content="Офлайн-справочник грузовых характеристик кранов и инструмент предварительной проверки подъёма для Android. Документальные таблицы, живая схема стрелы, подбор крана и отчёт в PDF.">
   <link rel="icon" type="image/png" href="assets/icon-512.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body id="top">
   <a class="skip-link" href="#content">Перейти к содержанию</a>
@@ -54,7 +54,7 @@
               </div>
               <div class="stamp__cell">
                 <dt class="stamp__label">Роль</dt>
-                <dd class="stamp__value">Справочный инструмент</dd>
+                <dd class="stamp__value">Справочник и калькулятор подъёма</dd>
               </div>
             </dl>
           </div>
@@ -111,11 +111,17 @@
         <section id="plate-boom" class="sheet-section" aria-labelledby="plate-boom-title">
           <div class="section-head">
             <h2 id="plate-boom-title" class="section-title">Схема стрелы и конфигурации</h2>
-            <p class="section-lead">Реальные экраны работы со стрелой для разных семейств кранов. Нажмите на любой кадр, чтобы открыть полный размер.</p>
+            <p class="section-lead">Листайте реальные экраны работы со стрелой свайпом или кнопками. Нажатие на кадр открывает полный размер.</p>
           </div>
           <p class="plate-disclaimer">Кадры иллюстрируют интерфейс. Значения на них не используйте для планирования подъёма: проверяйте данные по документации конкретного крана и утверждённому ППР.</p>
 
-          <div class="plate-grid plate-grid--four">
+          <div class="plate-carousel" data-carousel>
+            <div class="plate-carousel__controls" data-carousel-controls hidden>
+              <button type="button" class="carousel-btn" data-carousel-prev aria-controls="plate-boom-track" disabled>Назад</button>
+              <button type="button" class="carousel-btn" data-carousel-next aria-controls="plate-boom-track">Далее</button>
+              <span class="plate-carousel__status" data-carousel-status aria-live="polite">Кадр 1 из 4</span>
+            </div>
+            <div class="plate-grid plate-grid--four" id="plate-boom-track" data-carousel-track tabindex="0" role="region" aria-label="Экраны стрелы и конфигурации кранов">
             <figure class="plate-item">
               <a class="plate-trigger"
                  href="assets/shot-2-caption.png"
@@ -203,17 +209,24 @@
                 <span class="plate-meta__text">Галичанин КС-55729-1В · противовес 4,8 т</span>
               </figcaption>
             </figure>
+            </div>
           </div>
         </section>
 
         <section id="plate-check" class="sheet-section sheet-section--tinted" aria-labelledby="plate-check-title">
           <div class="section-head">
             <h2 id="plate-check-title" class="section-title">Проверка подъёма, подбор и отчёт</h2>
-            <p class="section-lead">Предварительная проверка массы груза и оснастки со ссылкой на строку таблицы, обратный подбор крана и лист подъёма в PDF.</p>
+            <p class="section-lead">Листайте проверку подъёма, подбор и отчёт свайпом или кнопками. Нажатие на кадр открывает полный размер.</p>
           </div>
           <p class="plate-disclaimer">Кадры иллюстрируют интерфейс. Значения на них не используйте для планирования подъёма: проверяйте данные по документации конкретного крана и утверждённому ППР.</p>
 
-          <div class="plate-grid plate-grid--three">
+          <div class="plate-carousel" data-carousel>
+            <div class="plate-carousel__controls" data-carousel-controls hidden>
+              <button type="button" class="carousel-btn" data-carousel-prev aria-controls="plate-check-track" disabled>Назад</button>
+              <button type="button" class="carousel-btn" data-carousel-next aria-controls="plate-check-track">Далее</button>
+              <span class="plate-carousel__status" data-carousel-status aria-live="polite">Кадр 1 из 3</span>
+            </div>
+            <div class="plate-grid plate-grid--three" id="plate-check-track" data-carousel-track tabindex="0" role="region" aria-label="Экраны проверки подъёма, подбора и отчёта">
             <figure class="plate-item">
               <a class="plate-trigger"
                  href="assets/shot-6-caption.png"
@@ -279,6 +292,7 @@
                 <span class="plate-meta__text">Галичанин КС-55713-1В · контроль перегруза</span>
               </figcaption>
             </figure>
+            </div>
           </div>
         </section>
 
@@ -361,6 +375,59 @@
     (() => {
       const dialog = document.getElementById('plate-viewer');
       const triggers = Array.from(document.querySelectorAll('a[data-viewer]'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+        const track = carousel.querySelector('[data-carousel-track]');
+        const controls = carousel.querySelector('[data-carousel-controls]');
+        if (!track || !controls) return;
+        const items = Array.from(track.querySelectorAll('.plate-item'));
+        const prev = controls.querySelector('[data-carousel-prev]');
+        const next = controls.querySelector('[data-carousel-next]');
+        const status = controls.querySelector('[data-carousel-status]');
+        if (items.length < 2 || !prev || !next || !status) return;
+
+        let visibleIndex = 0;
+        let frameRequested = false;
+
+        function update() {
+          frameRequested = false;
+          const trackLeft = track.getBoundingClientRect().left;
+          let nearestDistance = Infinity;
+          items.forEach((item, index) => {
+            const distance = Math.abs(item.getBoundingClientRect().left - trackLeft);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              visibleIndex = index;
+            }
+          });
+          status.textContent = `Кадр ${visibleIndex + 1} из ${items.length}`;
+          prev.disabled = track.scrollLeft <= 2;
+          next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+        }
+
+        function scheduleUpdate() {
+          if (frameRequested) return;
+          frameRequested = true;
+          requestAnimationFrame(update);
+        }
+
+        function goTo(index) {
+          const target = items[Math.max(0, Math.min(index, items.length - 1))];
+          track.scrollTo({
+            left: target.offsetLeft - 4,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth',
+          });
+        }
+
+        prev.addEventListener('click', () => goTo(visibleIndex - 1));
+        next.addEventListener('click', () => goTo(visibleIndex + 1));
+        track.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', update);
+        controls.hidden = false;
+        update();
+      });
+
       if (!dialog || typeof dialog.showModal !== 'function' || triggers.length === 0) return;
 
       const img = dialog.querySelector('[data-viewer-img]');
