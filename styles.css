@@ -423,7 +423,7 @@ a:not([class]):hover {
   margin: 0;
   justify-self: center;
   width: 100%;
-  max-width: 360px;
+  max-width: min(100%, clamp(260px, 32vh, 325px));
   min-width: 0;
 }
 
@@ -557,10 +557,9 @@ a:not([class]):hover {
 
 .section-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 32px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: clamp(20px, 2.6vw, 32px);
 }
 
@@ -635,6 +634,7 @@ a:not([class]):hover {
 
 .plate-carousel__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
@@ -667,7 +667,7 @@ a:not([class]):hover {
 }
 
 .plate-carousel__status {
-  margin-left: auto;
+  margin-left: 4px;
   color: var(--ink-secondary);
   font: 0.875rem var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -678,32 +678,17 @@ a:not([class]):hover {
   display: flex;
   gap: clamp(20px, 2.4vw, 32px);
   align-items: start;
-  margin: -4px -4px 0;
-  padding: 4px 4px 18px;
+  margin: -10px -10px 0;
+  padding: 10px 10px 18px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-padding-inline: 4px;
+  scroll-padding-inline: 10px;
   scroll-snap-type: inline mandatory;
   scrollbar-color: var(--line-outer) var(--bg);
 }
 
-.plate-grid--four {
-  max-width: none;
-}
-
-.plate-grid--three {
-  max-width: none;
-}
-
 .plate-item {
-  flex: 0 0 360px;
-}
-
-.plate-grid--three .plate-item {
-  flex-basis: 600px;
-}
-
-.plate-item {
+  flex: 0 0 clamp(250px, 28vh, 310px);
   margin: 0;
   min-width: 0;
   scroll-snap-align: start;
@@ -751,16 +736,15 @@ a:not([class]):hover {
 .closing-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
-  gap: clamp(24px, 3vw, 48px);
-  align-items: center;
+  align-items: stretch;
+  border: 1px solid var(--line-stamp);
+  background-color: rgba(20, 26, 35, 0.86);
 }
 
 .disclaimer-block {
   min-width: 0;
   padding: 20px 24px;
-  border: 1px solid var(--line-stamp);
-  border-top: 4px solid var(--accent);
-  background-color: rgba(20, 26, 35, 0.86);
+  border-right: 1px solid var(--line-inner);
 }
 
 .disclaimer-block__title {
@@ -783,7 +767,10 @@ a:not([class]):hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 14px;
+  padding: 24px;
+  border-top: 4px solid var(--accent);
 }
 
 .repeat-cta__title {
@@ -910,6 +897,7 @@ a:not([class]):hover {
 
 .lightbox__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -923,7 +911,7 @@ a:not([class]):hover {
   padding: 0 14px;
   background-color: var(--bg);
   color: var(--ink);
-  border: 1px solid var(--line-outer);
+  border: 1px solid var(--line-stamp);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;
@@ -967,7 +955,7 @@ a:not([class]):hover {
 }
 
 .doc-article {
-  max-width: 76ch;
+  max-width: 66ch;
 }
 
 .doc-back {
@@ -1065,6 +1053,11 @@ a:not([class]):hover {
     border-left: 0;
     border-top: 1px solid var(--line-inner);
   }
+
+  .disclaimer-block {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-inner);
+  }
 }
 
 @media (max-width: 600px) {
@@ -1122,9 +1115,8 @@ a:not([class]):hover {
     gap: 16px;
   }
 
-  .plate-grid--four .plate-item,
-  .plate-grid--three .plate-item {
-    flex-basis: 84%;
+  .plate-item {
+    flex-basis: clamp(225px, 70vw, 270px);
   }
 
   .plate-carousel__status {
@@ -1152,6 +1144,44 @@ a:not([class]):hover {
 
   .lightbox__img {
     max-height: calc(94dvh - 250px);
+  }
+}
+
+@media (max-width: 480px) {
+  .sheet-header {
+    gap: 4px;
+    padding: 10px 16px;
+  }
+
+  .brand {
+    font-size: 1.1875rem;
+  }
+
+  .brand__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sheet-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .sheet-nav__link {
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .lightbox__controls {
+    gap: 6px;
+  }
+
+  .lightbox__btn {
+    padding: 0 10px;
   }
 }
 

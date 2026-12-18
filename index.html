@@ -6,7 +6,7 @@
   <title>КранЧарт — характеристики крана на живой схеме</title>
   <meta name="description" content="Офлайн-справочник грузовых характеристик кранов и инструмент предварительной проверки подъёма для Android. Документальные таблицы, живая схема стрелы, подбор крана и отчёт в PDF.">
   <link rel="icon" type="image/png" href="assets/icon-512.png">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body id="top">
   <a class="skip-link" href="#content">Перейти к содержанию</a>
@@ -24,7 +24,7 @@
         <nav class="sheet-nav" aria-label="Разделы страницы">
           <a class="sheet-nav__link" href="#principles">Принципы</a>
           <a class="sheet-nav__link" href="#plate-boom">Экраны</a>
-          <a class="sheet-nav__link" href="#offline">Офлайн и реклама</a>
+          <a class="sheet-nav__link" href="#offline">Офлайн</a>
           <a class="sheet-nav__link" href="privacy.html">Политика</a>
         </nav>
       </header>
@@ -119,7 +119,7 @@
             <div class="plate-carousel__controls" data-carousel-controls hidden>
               <button type="button" class="carousel-btn" data-carousel-prev aria-controls="plate-boom-track" disabled>Назад</button>
               <button type="button" class="carousel-btn" data-carousel-next aria-controls="plate-boom-track">Далее</button>
-              <span class="plate-carousel__status" data-carousel-status aria-live="polite">Кадр 1 из 4</span>
+              <span class="plate-carousel__status" data-carousel-status aria-live="polite">Кадры 02–04 из 05</span>
             </div>
             <div class="plate-grid plate-grid--four" id="plate-boom-track" data-carousel-track tabindex="0" role="region" aria-label="Экраны стрелы и конфигурации кранов">
             <figure class="plate-item">
@@ -216,15 +216,14 @@
         <section id="plate-check" class="sheet-section sheet-section--tinted" aria-labelledby="plate-check-title">
           <div class="section-head">
             <h2 id="plate-check-title" class="section-title">Проверка подъёма, подбор и отчёт</h2>
-            <p class="section-lead">Листайте проверку подъёма, подбор и отчёт свайпом или кнопками. Нажатие на кадр открывает полный размер.</p>
+            <p class="section-lead">Проверка массы груза, подбор крана по задаче и лист подъёма в PDF. Нажатие на кадр открывает полный размер.</p>
           </div>
-          <p class="plate-disclaimer">Кадры иллюстрируют интерфейс. Значения на них не используйте для планирования подъёма: проверяйте данные по документации конкретного крана и утверждённому ППР.</p>
 
           <div class="plate-carousel" data-carousel>
             <div class="plate-carousel__controls" data-carousel-controls hidden>
               <button type="button" class="carousel-btn" data-carousel-prev aria-controls="plate-check-track" disabled>Назад</button>
               <button type="button" class="carousel-btn" data-carousel-next aria-controls="plate-check-track">Далее</button>
-              <span class="plate-carousel__status" data-carousel-status aria-live="polite">Кадр 1 из 3</span>
+              <span class="plate-carousel__status" data-carousel-status aria-live="polite">Кадры 06–08 из 08</span>
             </div>
             <div class="plate-grid plate-grid--three" id="plate-check-track" data-carousel-track tabindex="0" role="region" aria-label="Экраны проверки подъёма, подбора и отчёта">
             <figure class="plate-item">
@@ -388,23 +387,45 @@
         const status = controls.querySelector('[data-carousel-status]');
         if (items.length < 2 || !prev || !next || !status) return;
 
+        const frameNumbers = items.map((item, index) => {
+          const label = item.querySelector('.plate-meta__index');
+          return Number.parseInt(label ? label.textContent : String(index + 1), 10);
+        });
+        const totalFrames = frameNumbers[frameNumbers.length - 1];
+        const formatFrame = (number) => String(number).padStart(2, '0');
         let visibleIndex = 0;
         let frameRequested = false;
 
         function update() {
           frameRequested = false;
-          const trackLeft = track.getBoundingClientRect().left;
+          const trackRect = track.getBoundingClientRect();
+          const visibleItems = [];
           let nearestDistance = Infinity;
+
           items.forEach((item, index) => {
-            const distance = Math.abs(item.getBoundingClientRect().left - trackLeft);
+            const itemRect = item.getBoundingClientRect();
+            const visibleWidth = Math.max(0, Math.min(itemRect.right, trackRect.right) - Math.max(itemRect.left, trackRect.left));
+            if (visibleWidth > 2) visibleItems.push(index);
+
+            const distance = Math.abs(itemRect.left - trackRect.left - 10);
             if (distance < nearestDistance) {
               nearestDistance = distance;
               visibleIndex = index;
             }
           });
-          status.textContent = `Кадр ${visibleIndex + 1} из ${items.length}`;
+
+          const firstVisible = visibleItems.length > 0 ? visibleItems[0] : visibleIndex;
+          const lastVisible = visibleItems.length > 0 ? visibleItems[visibleItems.length - 1] : visibleIndex;
+          const firstFrame = formatFrame(frameNumbers[firstVisible]);
+          const lastFrame = formatFrame(frameNumbers[lastVisible]);
+          status.textContent = firstVisible === lastVisible
+            ? `Кадр ${firstFrame} из ${formatFrame(totalFrames)}`
+            : `Кадры ${firstFrame}–${lastFrame} из ${formatFrame(totalFrames)}`;
+
+          const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+          controls.hidden = maxScroll <= 2;
           prev.disabled = track.scrollLeft <= 2;
-          next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+          next.disabled = track.scrollLeft >= maxScroll - 2;
         }
 
         function scheduleUpdate() {
@@ -416,7 +437,7 @@
         function goTo(index) {
           const target = items[Math.max(0, Math.min(index, items.length - 1))];
           track.scrollTo({
-            left: target.offsetLeft - 4,
+            left: target.offsetLeft - 10,
             behavior: reducedMotion.matches ? 'auto' : 'smooth',
           });
         }
@@ -425,7 +446,6 @@
         next.addEventListener('click', () => goTo(visibleIndex + 1));
         track.addEventListener('scroll', scheduleUpdate, { passive: true });
         window.addEventListener('resize', update);
-        controls.hidden = false;
         update();
       });
 
