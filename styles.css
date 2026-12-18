@@ -495,7 +495,7 @@ a:not([class]):hover {
 
 .plate-img {
   width: 100%;
-  aspect-ratio: 1080 / 2120;
+  aspect-ratio: 1080 / 2260;
   height: auto;
   object-fit: cover;
 }
